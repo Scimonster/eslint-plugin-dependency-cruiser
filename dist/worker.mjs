@@ -383,7 +383,12 @@ function graphFor(request) {
 }
 async function handle(request) {
   const graph = graphFor(request);
-  const response = request.kind === "fingerprint" ? { fingerprint: await graph.fingerprint() } : { reports: await graph.get(path3.relative(request.cwd, request.file)) };
+  const response = request.kind === "fingerprint" ? { fingerprint: await graph.fingerprint() } : {
+    // dependency-cruiser always uses forward slashes, even on Windows
+    reports: await graph.get(
+      path3.relative(request.cwd, request.file).split(path3.sep).join("/")
+    )
+  };
   return {
     ...response,
     ...process.env.DEPCRUISE_ESLINT_DEBUG ? { cruises: graph.cruises } : {}
